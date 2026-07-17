@@ -1,0 +1,74 @@
+import numpy as np
+import pandas as pd
+
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+
+df=pd.read_csv(r"C:\Users\user\Desktop\customer_churn_dataset-training-master.csv")
+print(df.head(2))
+
+print(df.isnull().sum())
+
+print("\n-------------AFTER REMOVING DUPLICATE NULL-----------------------")
+df=df.dropna()
+print(df.isnull().sum())
+
+print("\n-----------------ENCODER---------------------")
+encoder=LabelEncoder()
+df["Gender"]=encoder.fit_transform(df["Gender"])
+df["Subscription Type"]=encoder.fit_transform(df["Subscription Type"])
+df["Contract Length"]=encoder.fit_transform(df["Contract Length"])
+
+print(df.head(5))
+print(df.columns)
+
+X=df.drop("Churn",axis=1)
+y=df["Churn"]
+
+X_train,X_test,y_train,y_test=train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+print("\n training data shape",X_train.shape)
+print("\n testing data shape",X_test.shape)
+
+print("\n-----------------------------------------")
+model=DecisionTreeClassifier(criterion="gini")
+model.fit(X_train,y_train)
+
+print("\n==================ACCRUCY====================")
+train_acc=model.score(X_train,y_train)
+test_acc=model.score(X_test,y_test)
+acc=model.score(X,y)
+
+print("train accr=",train_acc)
+print("test_acc=",test_acc)
+print("ACCR=",acc)
+
+print("\n======================MODEL=====================================")
+new=[[
+    0,
+    30,
+    1,
+    14,
+    4,
+    6,
+    18,
+    1,
+    3,
+    185,
+    3
+]]
+print(new)
+result = model.predict(new)
+
+print("\n================ NEW PASSENGER ================\n")
+
+if result[0] == 1:
+    print("Passenger will CHURN")
+else:
+    print("Passenger will NOT CHURN")
+
